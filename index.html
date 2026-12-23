@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas ToDo</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: sans-serif;
+  background: linear-gradient(135deg, #0b3d2e, #145a43, #8b2635, #d5a84b);
+  background-size: 300% 300%;
+  animation: bgMove 15s ease infinite;
+  padding: 30px 15px;
+  overflow-x: hidden;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 25px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+h1 {
+  text-align: center;
+  color: #b22222;
+}
+
+.subtitle {
+  text-align: center;
+  color: #555;
+  font-size: 14px;
+}
+
+.score {
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: #0b7545;
+  margin: 20px 0;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #b22222;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #8b0000;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  background: #f3f3f3;
+  border-radius: 8px;
+}
+
+li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.delete {
+  background: #777;
+  padding: 7px 10px;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+/* 雪の設定 */
+#snow-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.snowflake {
+  position: absolute;
+  top: -30px;
+  color: white;
+  text-shadow: 0 0 5px rgba(255,255,255,0.8);
+  user-select: none;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: snowfall linear infinite;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.snowflake:hover {
+  transform: scale(1.5);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate(0, -30px) rotate(0deg);
+  }
+  100% {
+    transform: translate(40px, 110vh) rotate(360deg);
+  }
+}
+
+.snowflake.disappear {
+  animation: none;
+  transform: scale(2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 500px) {
+  .container {
+    margin: 15px auto;
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+  }
+  .snowflake {
+    animation: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="snow-container" aria-hidden="true"></div>
+
+<div class="container">
+  <h1>🎄 Christmas ToDo 🎄</h1>
+  <p class="subtitle">今日やることを管理しよう！</p>
+
+  <div class="score">
+    ❄️ SCORE：<span id="score">0</span> 点
+  </div>
+  <p class="subtitle">雪をタップすると100点ゲット！</p>
+
+  <div class="input-area">
+    <input id="todoInput" type="text" placeholder="やることを入力">
+    <button onclick="addTodo()">追加</button>
+  </div>
+
+  <ul id="todoList"></ul>
+
+  <footer>素敵なクリスマスを過ごそう！🎅</footer>
+</div>
+
+<script>
+const input = document.getElementById("todoInput");
+const todoList = document.getElementById("todoList");
+const scoreDisplay = document.getElementById("score");
+
+let score = 0;
+
+// スコアを更新
+function addScore() {
+  score += 100;
+  scoreDisplay.textContent = score;
+}
+
+// ToDoを追加
+function addTodo() {
+  const text = input.value.trim();
+
+  if (text === "") return;
+
+  const li = document.createElement("li");
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  checkbox.addEventListener("change", () => {
+    span.classList.toggle("completed", checkbox.checked);
+  });
+
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "削除";
+  deleteButton.className = "delete";
+
+  deleteButton.addEventListener("click", () => {
+    li.remove();
+  });
+
+  li.appendChild(checkbox);
+  li.appendChild(span);
+  li.appendChild(deleteButton);
+
+  todoList.appendChild(li);
+
+  input.value = "";
+}
+
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    addTodo();
+  }
+});
+
+// 雪を作る
+const snowContainer = document.getElementById("snow-container");
+
+function createSnow() {
+  const snow = document.createElement("div");
+  snow.className = "snowflake";
+
+  const snowSymbols = ["❄", "❅", "❆", "✧", "❄"];
+  snow.textContent =
+    snowSymbols[Math.floor(Math.random() * snowSymbols.length)];
+
+  const size = Math.random() * 18 + 12;
+  const duration = Math.random() * 10 + 12;
+
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.fontSize = size + "px";
+  snow.style.opacity = Math.random() * 0.6 + 0.4;
+  snow.style.animationDuration = duration + "s";
+  snow.style.animationDelay = -Math.random() * duration + "s";
+
+  // 雪をタップしたら消えて100点
+  snow.addEventListener("click", () => {
+    if (snow.classList.contains("disappear")) return;
+
+    addScore();
+    snow.classList.add("disappear");
+
+    setTimeout(() => {
+      snow.remove();
+      createSnow();
+    }, 150);
+  });
+
+  snowContainer.appendChild(snow);
+}
+
+// 最初に45個の雪を作る
+for (let i = 0; i < 45; i++) {
+  createSnow();
+}
+</script>
+
+</body>
+</html>
